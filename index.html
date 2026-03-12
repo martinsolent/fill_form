@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>UX Usability Testing Consent Form</title>
+
+    <!-- jsPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- docx.js for DOCX export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.2.1/docx.umd.js"></script>
+
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; line-height: 1.6; }
+        h2 { margin-top: 35px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+        input, textarea, select { width: 100%; padding: 8px; margin: 6px 0 20px 0; }
+        .error { color: red; font-weight: bold; display: none; }
+        button { padding: 10px 20px; margin-top: 20px; font-size: 15px; }
+        .signature-box { border: 1px solid #aaa; padding: 10px; height: 60px; }
+    </style>
+</head>
+
+<body>
+
+<h1>Informed Consent Statement for UX Usability Testing</h1>
+
+<form id="consentForm">
+
+    <h2>Name of Study</h2>
+    <label>Application Name:</label>
+    <input type="text" id="appName" required>
+
+    <h2>Purpose of the Study</h2>
+    <p>Thank you for participating in this usability testing session. The purpose of this study is to evaluate the usability and user experience of the <strong>[Application Name]</strong>.</p>
+
+    <h2>What You'll Be Asked to Do</h2>
+    <label>Session Duration:</label>
+    <input type="text" id="sessionTime" placeholder="e.g. 45 minutes" required>
+
+    <h2>Recording Consent</h2>
+    <label>Please select one:</label>
+    <select id="recordingConsent" required>
+        <option value="">-- Select --</option>
+        <option value="Yes">Yes, I agree to recording</option>
+        <option value="No">No, I do not agree</option>
+    </select>
+
+    <h2>Contact Information</h2>
+
+    <label>Researcher Name(s):</label>
+    <input type="text" id="researcherNames" required>
+
+    <label>Email Address:</label>
+    <input type="email" id="emailAddress" required>
+
+    <label>Website:</label>
+    <input type="text" id="website">
+
+    <h2>Participant Consent</h2>
+    <p>Tick all to proceed:</p>
+
+    <label><input type="checkbox" id="chk1" required> I have read and understood the information provided.</label><br>
+    <label><input type="checkbox" id="chk2" required> I agree to participate in this usability study.</label><br>
+    <label><input type="checkbox" id="chk3" required> I understand that I may withdraw at any time.</label><br>
+
+    <label>Participant Name:</label>
+    <input type="text" id="participantName" required>
+
+    <label>Digital Signature (type your name):</label>
+    <input type="text" id="signature" required>
+
+    <label>Date:</label>
+    <input type="date" id="date" required>
+
+    <p class="error" id="errorMsg">Please fill in all required fields.</p>
+
+    <button type="submit">Submit Consent</button>
+    <button type="button" onclick="exportPDF()">Export as PDF</button>
+    <button type="button" onclick="exportDOCX()">Export as DOCX</button>
+
+</form>
+
+<script>
+// ---------------------------
+// FORM VALIDATION
+// ---------------------------
+document.getElementById("consentForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let requiredFields = document.querySelectorAll("#consentForm [required]");
+    let allFilled = true;
+
+    requiredFields.forEach(field => {
+        if (!field.value || (field.type === "checkbox" && !field.checked)) {
+            allFilled = false;
+        }
+    });
+
+    if (!allFilled) {
+        document.getElementById("errorMsg").style.display = "block";
+        return;
+    }
+
+    alert("Form submitted successfully!");
+});
+
+// ---------------------------
+// EXPORT TO PDF
+// ---------------------------
+async function exportPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    let text = `
+UX Usability Testing Consent Form
+
+Application Name: ${appName.value}
+Session Duration: ${sessionTime.value}
+Recording Consent: ${recordingConsent.value}
+
+Researcher(s): ${researcherNames.value}
+Email: ${emailAddress.value}
+Website: ${website.value}
+
+Participant Name: ${participantName.value}
+Signature: ${signature.value}
+Date: ${date.value}
+    `;
+
+    doc.text(text, 10, 10);
+    doc.save("ConsentForm.pdf");
+}
+
+// ---------------------------
+// EXPORT TO DOCX
+// ---------------------------
+function exportDOCX() {
+    const { Document, Packer, Paragraph, TextRun } = window.docx;
+
+    const doc = new Document({
+        sections: [{
+            children: [
+                new Paragraph({ children: [new TextRun("UX Usability Testing Consent Form\n\n")] }),
+
+                new Paragraph(`Application Name: ${appName.value}`),
+                new Paragraph(`Session Duration: ${sessionTime.value}`),
+                new Paragraph(`Recording Consent: ${recordingConsent.value}\n`),
+
+                new Paragraph(`Researcher(s): ${researcherNames.value}`),
+                new Paragraph(`Email: ${emailAddress.value}`),
+                new Paragraph(`Website: ${website.value}\n`),
+
+                new Paragraph(`Participant Name: ${participantName.value}`),
+                new Paragraph(`Signature: ${signature.value}`),
+                new Paragraph(`Date: ${date.value}`)
+            ]
+        }]
+    });
+
+    Packer.toBlob(doc).then(blob => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "ConsentForm.docx";
+        link.click();
+    });
+}
+</script>
+
+</body>
+</html>
