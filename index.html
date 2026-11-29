@@ -17,6 +17,7 @@
         input, textarea, select { box-sizing: border-box; width: 100%; padding: 8px; margin: 6px 0 20px 0; }
         input[type="checkbox"] { width: auto; margin: 0 8px 0 0; }
         .note { border: 1px solid #999; background: #f4f4f4; padding: 4px 16px; }
+        summary { cursor: pointer; padding: 10px 0; }
         .error { color: red; font-weight: bold; display: none; }
         button { padding: 10px 20px; margin-top: 20px; font-size: 15px; }
         .signature-box { border: 1px solid #aaa; padding: 10px; height: 60px; }
@@ -27,32 +28,102 @@
 
 <h1>Informed Consent Statement for UX Usability Testing</h1>
 
-<div class="note">
-    <p><strong>For the facilitator</strong></p>
-    <p>This form is part of onboarding for a face-to-face usability test. You stay in charge of it on your own computer or tablet.</p>
-    <ol>
-        <li>Before the session, enter the application name, session length and your contact details.</li>
-        <li>Hand the device to the participant to read, choose their recording option, tick the boxes and sign.</li>
-        <li>Take the device back and export the form as a PDF or Word document.</li>
-    </ol>
-    <p>Nothing is saved or sent online. Export before you close or refresh the page.</p>
-</div>
+<details class="note">
+    <summary><strong>Facilitator guide</strong> (open before the session, then close before handing over)</summary>
+
+    <p>You stay in charge of this form on your own computer or tablet. Nothing is saved or sent online, so export before you close or refresh the page.</p>
+
+    <h3>1. Before the session</h3>
+    <ul>
+        <li>Find a quiet space without distractions.</li>
+        <li>If you are recording, check the equipment picks up sound and picture clearly.</li>
+        <li>Have the app ready on the test device, with a copy of the tasks if you want one.</li>
+        <li>Fill in the study details and contact information below.</li>
+    </ul>
+
+    <h3>2. Opening the session</h3>
+    <ul>
+        <li>Welcome the participant and introduce yourself.</li>
+        <li>Say: "We are testing how easy the <span class="app-name">[Application Name]</span> is to use. We are not testing you or your skills."</li>
+        <li>Say: "This will take about <span class="session-time">[session length]</span>. I'll give you some tasks, and I'd like you to say what you're thinking as you go."</li>
+        <li>Say: "Taking part is voluntary and you can stop at any time."</li>
+        <li>Explain the recording, and that they can take part without it.</li>
+        <li>Ask if they have any questions, then hand over the device for them to read and sign.</li>
+        <li>There are no right or wrong answers. Ask for good and bad feedback alike.</li>
+    </ul>
+
+    <h3>3. During the test</h3>
+    <ul>
+        <li>Check their recording choice before you start recording. Stop if they ask.</li>
+        <li>Give one task at a time and note what they do, where they get confused and what they enjoy.</li>
+        <li>If they go quiet, ask: "Can you tell me what you're thinking right now?"</li>
+        <li>Let them work at their own pace. Only help if they are completely stuck.</li>
+    </ul>
+
+    <h3>4. Wrapping up</h3>
+    <ul>
+        <li>Ask what was easy or enjoyable, and what was confusing or difficult.</li>
+        <li>If there is time, ask what they expected to find but didn't, and what they would improve.</li>
+        <li>Thank them and tell them how to get in touch with questions.</li>
+    </ul>
+
+    <h3>5. After the session</h3>
+    <ul>
+        <li>Export the signed form and store it securely.</li>
+        <li>Save your notes and recordings securely, then summarise the main findings.</li>
+        <li>Delete recordings when the research ends.</li>
+    </ul>
+</details>
 
 <form id="consentForm">
 
-    <h2>Name of Study</h2>
-    <label>Application Name:</label>
+    <h2>Study Details</h2>
+    <label for="appName">Application or project name:</label>
     <input type="text" id="appName" required>
-
-    <h2>Purpose of the Study</h2>
-    <p>Thank you for participating in this usability testing session. The purpose of this study is to evaluate the usability and user experience of the <strong class="app-name">[Application Name]</strong>.</p>
-
-    <h2>What You'll Be Asked to Do</h2>
-    <label>Session Duration:</label>
+    <label for="sessionTime">Session length:</label>
     <input type="text" id="sessionTime" placeholder="e.g. 45 minutes" required>
 
+    <section data-export>
+        <h2>Purpose of the Study</h2>
+        <p>Thank you for taking part in this usability testing session. We want to find out how easy the <span class="app-name">[Application Name]</span> is to use. Watching people use it helps us find what to improve.</p>
+        <p>We are testing the app, not you or your skills. There are no right or wrong answers, and it is fine to find things confusing.</p>
+    </section>
+
+    <section data-export>
+        <h2>What You'll Be Asked to Do</h2>
+        <p>You will be asked to complete some tasks using the <span class="app-name">[Application Name]</span> and to say what you are thinking as you go. Good and bad feedback are both useful. At the end we will ask what you thought overall.</p>
+        <p>The session will last about <span class="session-time">[session length]</span>.</p>
+    </section>
+
+    <section data-export>
+        <h2>Voluntary Participation</h2>
+        <p>Taking part is entirely voluntary. You may pause, stop or leave at any time. You do not need to give a reason, and there are no consequences.</p>
+    </section>
+
+    <section data-export>
+        <h2>Recording and Filming</h2>
+        <p>With your agreement, we would like to record the session. This may include the screen, your voice and video of you. It helps us review the session and understand your feedback.</p>
+        <ul>
+            <li>We will store the recording securely.</li>
+            <li>Only the research team will view it, and it will not be shared outside the team.</li>
+            <li>Recordings will be deleted once the research ends.</li>
+            <li>You can ask us to stop recording at any time.</li>
+            <li>You are welcome to take part without being recorded.</li>
+        </ul>
+    </section>
+
+    <section data-export>
+        <h2>Confidentiality</h2>
+        <p>Your identity will remain confidential. Notes, task times, feedback and any recordings are used only for research. Your name will not appear in any report.</p>
+    </section>
+
+    <section data-export>
+        <h2>Risks and Benefits</h2>
+        <p>There are no foreseeable risks in taking part. You will not receive direct payment, but your input will help improve the <span class="app-name">[Application Name]</span>.</p>
+    </section>
+
     <h2>Recording Consent</h2>
-    <label>Please select one:</label>
+    <label for="recordingConsent">Do you agree to being recorded, as described above?</label>
     <select id="recordingConsent" required>
         <option value="">-- Select --</option>
         <option value="Yes">Yes, I agree to recording</option>
@@ -60,6 +131,7 @@
     </select>
 
     <h2>Contact Information</h2>
+    <p>If you have questions about the study or your rights as a participant, please contact:</p>
 
     <label>Researcher Name(s):</label>
     <input type="text" id="researcherNames" required>
@@ -87,7 +159,7 @@
     <input type="date" id="date" required>
 
     <h2>Save the Form (Facilitator)</h2>
-    <p>Participants: please hand the device back to the facilitator now.</p>
+    <p>Thank you for helping us improve the <span class="app-name">[Application Name]</span>. Please hand the device back to the facilitator now.</p>
 
     <p class="error" id="errorMsg" role="alert">Please fill in all required fields and tick all three boxes before exporting.</p>
 
@@ -108,6 +180,11 @@ form.addEventListener("submit", e => e.preventDefault());
 field("appName").addEventListener("input", () => {
     const name = field("appName").value.trim() || "[Application Name]";
     document.querySelectorAll(".app-name").forEach(el => el.textContent = name);
+});
+
+field("sessionTime").addEventListener("input", () => {
+    const time = field("sessionTime").value.trim() || "[session length]";
+    document.querySelectorAll(".session-time").forEach(el => el.textContent = time);
 });
 
 form.addEventListener("input", () => errorMsg.style.display = "none");
@@ -136,11 +213,17 @@ function formLines() {
     const statements = ["chk1", "chk2", "chk3"].map(id =>
         `${field(id).checked ? "[X]" : "[ ]"} ${field(id).parentElement.textContent.trim()}`);
 
+    // The information the participant read, taken straight from the page
+    const information = [...form.querySelectorAll("[data-export]")].flatMap(section =>
+        [...section.querySelectorAll("h2, p, li")].map(el =>
+            (el.tagName === "LI" ? "- " : "") + el.textContent.trim())
+        .concat(""));
+
     return [
         `Application Name: ${value("appName")}`,
         `Session Duration: ${value("sessionTime")}`,
-        `Purpose: to evaluate the usability and user experience of ${value("appName")}.`,
         "",
+        ...information,
         `Recording Consent: ${recording.options[recording.selectedIndex].text}`,
         "",
         "Participant Consent:",
