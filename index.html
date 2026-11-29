@@ -44,8 +44,8 @@
     <h3>2. Opening the session</h3>
     <ul>
         <li>Welcome the participant and introduce yourself.</li>
-        <li>Say: "We are testing how easy the <span class="app-name">[Application Name]</span> is to use. We are not testing you or your skills."</li>
-        <li>Say: "This will take about <span class="session-time">[session length]</span>. I'll give you some tasks, and I'd like you to say what you're thinking as you go."</li>
+        <li>Say: "We are testing how easy the app is to use. We are not testing you or your skills."</li>
+        <li>Tell them how long the session will take, then say: "I'll give you some tasks, and I'd like you to say what you're thinking as you go."</li>
         <li>Say: "Taking part is voluntary and you can stop at any time."</li>
         <li>Explain the recording, and that they can take part without it.</li>
         <li>Ask if they have any questions, then hand over the device for them to read and sign.</li>
@@ -85,14 +85,14 @@
 
     <section data-export>
         <h2>Purpose of the Study</h2>
-        <p>Thank you for taking part in this usability testing session. We want to find out how easy the <span class="app-name">[Application Name]</span> is to use. Watching people use it helps us find what to improve.</p>
+        <p>Thank you for taking part in this usability testing session. We want to find out how easy the app is to use. Watching people use it helps us find what to improve.</p>
         <p>We are testing the app, not you or your skills. There are no right or wrong answers, and it is fine to find things confusing.</p>
     </section>
 
     <section data-export>
         <h2>What You'll Be Asked to Do</h2>
-        <p>You will be asked to complete some tasks using the <span class="app-name">[Application Name]</span> and to say what you are thinking as you go. Good and bad feedback are both useful. At the end we will ask what you thought overall.</p>
-        <p>The session will last about <span class="session-time">[session length]</span>.</p>
+        <p>You will be asked to complete some tasks using the app and to say what you are thinking as you go. Good and bad feedback are both useful. At the end we will ask what you thought overall.</p>
+        <p>The expected session length is shown at the top of this form.</p>
     </section>
 
     <section data-export>
@@ -119,7 +119,7 @@
 
     <section data-export>
         <h2>Risks and Benefits</h2>
-        <p>There are no foreseeable risks in taking part. You will not receive direct payment, but your input will help improve the <span class="app-name">[Application Name]</span>.</p>
+        <p>There are no foreseeable risks in taking part. You will not receive direct payment, but your input will help improve the app.</p>
     </section>
 
     <h2>Recording Consent</h2>
@@ -159,7 +159,7 @@
     <input type="date" id="date" required>
 
     <h2>Save the Form (Facilitator)</h2>
-    <p>Thank you for helping us improve the <span class="app-name">[Application Name]</span>. Please hand the device back to the facilitator now.</p>
+    <p>Thank you for helping us improve the app. Please hand the device back to the facilitator now.</p>
 
     <p class="error" id="errorMsg" role="alert">Please fill in all required fields and tick all three boxes before exporting.</p>
 
@@ -175,17 +175,6 @@ const field = id => document.getElementById(id);
 
 // Pressing Enter must not reload the page and wipe the answers
 form.addEventListener("submit", e => e.preventDefault());
-
-// Show the application name in the text as it is typed
-field("appName").addEventListener("input", () => {
-    const name = field("appName").value.trim() || "[Application Name]";
-    document.querySelectorAll(".app-name").forEach(el => el.textContent = name);
-});
-
-field("sessionTime").addEventListener("input", () => {
-    const time = field("sessionTime").value.trim() || "[session length]";
-    document.querySelectorAll(".session-time").forEach(el => el.textContent = time);
-});
 
 form.addEventListener("input", () => errorMsg.style.display = "none");
 
