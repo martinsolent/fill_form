@@ -2,18 +2,21 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>UX Usability Testing Consent Form</title>
 
     <!-- jsPDF for PDF export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <!-- docx.js for DOCX export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.2.1/docx.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docx@8.2.1/build/index.umd.js"></script>
 
     <style>
-        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; line-height: 1.6; }
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; line-height: 1.6; }
         h2 { margin-top: 35px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
-        input, textarea, select { width: 100%; padding: 8px; margin: 6px 0 20px 0; }
+        input, textarea, select { box-sizing: border-box; width: 100%; padding: 8px; margin: 6px 0 20px 0; }
+        input[type="checkbox"] { width: auto; margin: 0 8px 0 0; }
+        .note { border: 1px solid #999; background: #f4f4f4; padding: 4px 16px; }
         .error { color: red; font-weight: bold; display: none; }
         button { padding: 10px 20px; margin-top: 20px; font-size: 15px; }
         .signature-box { border: 1px solid #aaa; padding: 10px; height: 60px; }
@@ -24,6 +27,17 @@
 
 <h1>Informed Consent Statement for UX Usability Testing</h1>
 
+<div class="note">
+    <p><strong>For the facilitator</strong></p>
+    <p>This form is part of onboarding for a face-to-face usability test. You stay in charge of it on your own computer or tablet.</p>
+    <ol>
+        <li>Before the session, enter the application name, session length and your contact details.</li>
+        <li>Hand the device to the participant to read, choose their recording option, tick the boxes and sign.</li>
+        <li>Take the device back and export the form as a PDF or Word document.</li>
+    </ol>
+    <p>Nothing is saved or sent online. Export before you close or refresh the page.</p>
+</div>
+
 <form id="consentForm">
 
     <h2>Name of Study</h2>
@@ -31,7 +45,7 @@
     <input type="text" id="appName" required>
 
     <h2>Purpose of the Study</h2>
-    <p>Thank you for participating in this usability testing session. The purpose of this study is to evaluate the usability and user experience of the <strong>[Application Name]</strong>.</p>
+    <p>Thank you for participating in this usability testing session. The purpose of this study is to evaluate the usability and user experience of the <strong class="app-name">[Application Name]</strong>.</p>
 
     <h2>What You'll Be Asked to Do</h2>
     <label>Session Duration:</label>
@@ -61,7 +75,7 @@
 
     <label><input type="checkbox" id="chk1" required> I have read and understood the information provided.</label><br>
     <label><input type="checkbox" id="chk2" required> I agree to participate in this usability study.</label><br>
-    <label><input type="checkbox" id="chk3" required> I understand that I may withdraw at any time.</label><br>
+    <label><input type="checkbox" id="chk3" required> I understand that I may withdraw at any time.</label><br><br>
 
     <label>Participant Name:</label>
     <input type="text" id="participantName" required>
@@ -72,62 +86,102 @@
     <label>Date:</label>
     <input type="date" id="date" required>
 
-    <p class="error" id="errorMsg">Please fill in all required fields.</p>
+    <h2>Save the Form (Facilitator)</h2>
+    <p>Participants: please hand the device back to the facilitator now.</p>
 
-    <button type="submit">Submit Consent</button>
+    <p class="error" id="errorMsg" role="alert">Please fill in all required fields and tick all three boxes before exporting.</p>
+
     <button type="button" onclick="exportPDF()">Export as PDF</button>
     <button type="button" onclick="exportDOCX()">Export as DOCX</button>
 
 </form>
 
 <script>
-// ---------------------------
-// FORM VALIDATION
-// ---------------------------
-document.getElementById("consentForm").addEventListener("submit", function(e) {
-    e.preventDefault();
+const form = document.getElementById("consentForm");
+const errorMsg = document.getElementById("errorMsg");
+const field = id => document.getElementById(id);
 
-    let requiredFields = document.querySelectorAll("#consentForm [required]");
-    let allFilled = true;
+// Pressing Enter must not reload the page and wipe the answers
+form.addEventListener("submit", e => e.preventDefault());
 
-    requiredFields.forEach(field => {
-        if (!field.value || (field.type === "checkbox" && !field.checked)) {
-            allFilled = false;
-        }
-    });
-
-    if (!allFilled) {
-        document.getElementById("errorMsg").style.display = "block";
-        return;
-    }
-
-    alert("Form submitted successfully!");
+// Show the application name in the text as it is typed
+field("appName").addEventListener("input", () => {
+    const name = field("appName").value.trim() || "[Application Name]";
+    document.querySelectorAll(".app-name").forEach(el => el.textContent = name);
 });
+
+form.addEventListener("input", () => errorMsg.style.display = "none");
+
+// ---------------------------
+// VALIDATION
+// ---------------------------
+function formIsComplete() {
+    const missing = [...form.querySelectorAll("[required]")].find(el =>
+        el.type === "checkbox" ? !el.checked : !el.value.trim() || !el.checkValidity());
+
+    errorMsg.style.display = missing ? "block" : "none";
+    if (missing) {
+        missing.focus();
+        missing.scrollIntoView({ block: "center" });
+    }
+    return !missing;
+}
+
+// ---------------------------
+// CONTENT SHARED BY BOTH EXPORTS
+// ---------------------------
+function formLines() {
+    const value = id => field(id).value.trim();
+    const recording = field("recordingConsent");
+    const statements = ["chk1", "chk2", "chk3"].map(id =>
+        `${field(id).checked ? "[X]" : "[ ]"} ${field(id).parentElement.textContent.trim()}`);
+
+    return [
+        `Application Name: ${value("appName")}`,
+        `Session Duration: ${value("sessionTime")}`,
+        `Purpose: to evaluate the usability and user experience of ${value("appName")}.`,
+        "",
+        `Recording Consent: ${recording.options[recording.selectedIndex].text}`,
+        "",
+        "Participant Consent:",
+        ...statements,
+        "",
+        `Researcher(s): ${value("researcherNames")}`,
+        `Email: ${value("emailAddress")}`,
+        `Website: ${value("website")}`,
+        "",
+        `Participant Name: ${value("participantName")}`,
+        `Signature: ${value("signature")}`,
+        `Date: ${value("date").split("-").reverse().join("/")}`
+    ];
+}
+
+const TITLE = "UX Usability Testing Consent Form";
 
 // ---------------------------
 // EXPORT TO PDF
 // ---------------------------
-async function exportPDF() {
+function exportPDF() {
+    if (!formIsComplete()) return;
+
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
+    let y = 20;
 
-    let text = `
-UX Usability Testing Consent Form
+    doc.setFontSize(16);
+    doc.text(TITLE, 15, y);
+    doc.setFontSize(12);
+    y += 12;
 
-Application Name: ${appName.value}
-Session Duration: ${sessionTime.value}
-Recording Consent: ${recordingConsent.value}
+    formLines().forEach(line => {
+        // Wrap long lines and start a new page when this one is full
+        doc.splitTextToSize(line || " ", 180).forEach(part => {
+            if (y > 280) { doc.addPage(); y = 20; }
+            doc.text(part, 15, y);
+            y += 7;
+        });
+    });
 
-Researcher(s): ${researcherNames.value}
-Email: ${emailAddress.value}
-Website: ${website.value}
-
-Participant Name: ${participantName.value}
-Signature: ${signature.value}
-Date: ${date.value}
-    `;
-
-    doc.text(text, 10, 10);
     doc.save("ConsentForm.pdf");
 }
 
@@ -135,24 +189,15 @@ Date: ${date.value}
 // EXPORT TO DOCX
 // ---------------------------
 function exportDOCX() {
-    const { Document, Packer, Paragraph, TextRun } = window.docx;
+    if (!formIsComplete()) return;
+
+    const { Document, Packer, Paragraph, HeadingLevel } = window.docx;
 
     const doc = new Document({
         sections: [{
             children: [
-                new Paragraph({ children: [new TextRun("UX Usability Testing Consent Form\n\n")] }),
-
-                new Paragraph(`Application Name: ${appName.value}`),
-                new Paragraph(`Session Duration: ${sessionTime.value}`),
-                new Paragraph(`Recording Consent: ${recordingConsent.value}\n`),
-
-                new Paragraph(`Researcher(s): ${researcherNames.value}`),
-                new Paragraph(`Email: ${emailAddress.value}`),
-                new Paragraph(`Website: ${website.value}\n`),
-
-                new Paragraph(`Participant Name: ${participantName.value}`),
-                new Paragraph(`Signature: ${signature.value}`),
-                new Paragraph(`Date: ${date.value}`)
+                new Paragraph({ text: TITLE, heading: HeadingLevel.HEADING_1 }),
+                ...formLines().map(line => new Paragraph(line))
             ]
         }]
     });
